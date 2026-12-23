@@ -1,0 +1,54 @@
+<%#
+name: Run upgrade via Leapp
+snippet: false
+template_inputs:
+- name: Channel
+  required: true
+  input_type: user
+  description: 'Set if the target OS is required to use the General Availability (GA)
+    channel - the default - or a specific channel among: Update Services for SAP Solutions
+    (E4S), Extended Upgrade Support (EUS) or Advanced Update Support (AUS).'
+  options: |-
+    ga
+    e4s
+    eus
+    aus
+  advanced: false
+  value_type: plain
+  default: ga
+  hidden_value: false
+- name: Reboot
+  required: true
+  input_type: user
+  description: Reboot the host automaticaly to continue with the upgrade
+  options: |-
+    true
+    false
+  advanced: false
+  value_type: plain
+  default: 'true'
+  hidden_value: false
+model: JobTemplate
+job_category: Leapp - Upgrade
+description_format: Upgrade RHEL host
+provider_type: Ansible
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+---
+- hosts: all
+  vars:
+    - channel_opts: <%= input('Channel') == 'ga' ? '' : "--channel #{input('Channel')}" %>
+  tasks:
+    - name: Run Leapp Upgrade
+      command: leapp upgrade {{ channel_opts }}
+
+<%- if input('Reboot') == "true" -%>
+    - name: Reboot the machine
+      reboot:
+        reboot_timeout: 1800
+<%- end -%>

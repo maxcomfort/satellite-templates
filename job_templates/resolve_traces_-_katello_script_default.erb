@@ -1,0 +1,43 @@
+<%#
+name: Resolve Traces - Katello Script Default
+snippet: false
+template_inputs:
+- name: Traces search query
+  required: false
+  input_type: user
+  description: Search query to provide traces to resolve
+  advanced: false
+  value_type: plain
+  hidden_value: false
+model: JobTemplate
+job_category: Katello
+description_format: Resolve Traces
+provider_type: script
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+<%
+commands = @host.traces_helpers(search: input('Traces search query'))
+reboot = commands.delete('reboot')
+-%>
+<% if reboot -%>
+shutdown -r +1
+<% else -%>
+RETVAL=0
+<% commands.each do |command| -%>
+<%= command %>
+if [ $? -ne 0 ]; then
+  RETVAL=1
+fi
+<% end -%>
+RUN_TRACER_CMD='katello-tracer-upload'
+if [ "$(id -u)" -ne 0 ]; then
+  RUN_TRACER_CMD='sudo katello-tracer-upload'
+fi
+$RUN_TRACER_CMD
+exit $RETVAL
+<% end %>

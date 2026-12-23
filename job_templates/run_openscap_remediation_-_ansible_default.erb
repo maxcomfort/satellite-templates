@@ -1,0 +1,55 @@
+<%#
+name: Run OpenSCAP remediation - Ansible Default
+snippet: false
+template_inputs:
+- name: tasks
+  required: true
+  input_type: user
+  description: Tasks to run on the host
+  advanced: false
+  value_type: plain
+  hidden_value: false
+- name: reboot
+  required: false
+  input_type: user
+  description: Indicate wether the host should be rebooted after all the remediation
+  advanced: false
+  value_type: plain
+  hidden_value: false
+model: JobTemplate
+job_category: OpenSCAP Ansible Commands
+description_format: Run OpenSCAP remediation on given host. Please note, it is not
+  meant to be used directly.
+provider_type: Ansible
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+---
+- hosts: all
+  tasks:
+<%= indent(4) { snippet('check_bootc_status') } %>
+    - name: Enable bootc overlay
+      shell:
+        cmd: 'bootc usr-overlay'
+      register: out
+      ignore_errors: true
+      when: is_bootc_host
+    - debug: var=out
+      when: is_bootc_host
+    - name: Set ansible_pkg_mgr to dnf for image mode hosts (Ansible 2.4 compatibility)
+      set_fact:
+        ansible_pkg_mgr: dnf
+      when: is_bootc_host
+    - name: Set pkg_mgr to dnf for image mode hosts
+      set_fact:
+        ansible_facts: "{{ ansible_facts | combine({'pkg_mgr': 'dnf'}) }}"
+      when: is_bootc_host
+<%= indent(4) { input('tasks') } -%>
+<% if truthy?(input('reboot')) %>
+    - name: Reboot the machine
+      reboot:
+<% end %>

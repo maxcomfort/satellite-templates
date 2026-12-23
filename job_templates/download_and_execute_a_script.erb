@@ -1,0 +1,40 @@
+<%#
+name: Download and execute a script
+snippet: false
+template_inputs:
+- name: url
+  required: true
+  input_type: user
+  description: 'URL of the script to download e.g: http://example.com/unattended/anonymous/my_script'
+  advanced: false
+  value_type: plain
+  hidden_value: false
+model: JobTemplate
+job_category: Ansible Commands
+description_format: Download script from %{url} and execute it
+provider_type: Ansible
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+---
+- name: "Run script"
+  hosts: all
+  tasks:
+    - name: "Download script"
+      ansible.builtin.uri:
+        url: <%= input("url") %>
+        return_content: true
+      register: script_response
+    - name: "Run script"
+      ansible.builtin.shell:
+        cmd: |
+          {{ script_response.content }}
+      register: out
+      changed_when: true  # noqa: no-changed-when
+    - name: "Show output"
+      ansible.builtin.debug:
+        var: out

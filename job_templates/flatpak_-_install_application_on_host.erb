@@ -1,0 +1,62 @@
+<%#
+name: Flatpak - Install application on host
+snippet: false
+template_inputs:
+- name: Flatpak remote name
+  required: false
+  input_type: user
+  description: Name of remote to use on host
+  advanced: false
+  value_type: plain
+  hidden_value: false
+- name: Application name
+  required: true
+  input_type: user
+  description: Full Flatpak app ID (e.g. org.mozilla.firefox). Avoid short names like
+    firefox to ensure the correct app is installed.
+  advanced: false
+  value_type: plain
+  hidden_value: false
+- name: Launch a session bus instance
+  required: false
+  input_type: user
+  description: Launch a session bus instance for the flatpak application using 'dbus-run-session'.
+    Requires package dbus-daemon on client. Select 'true' for machines without a display
+    server.
+  options: "true\r\nfalse"
+  advanced: false
+  value_type: plain
+  default: 'false'
+  hidden_value: false
+model: JobTemplate
+job_category: Katello
+description_format: Install Flatpak application %{Application name} on host
+provider_type: script
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+<%
+  remote_name = input('Flatpak remote name')
+  app_name = input('Application name')
+  use_dbus_session = input('Launch a session bus instance') == 'true'
+%>
+<% if use_dbus_session %>
+sudo dbus-run-session bash -c '
+  echo "Installing flatpak app <%= app_name %> from <%= remote_name %>"
+  if ! output=$(flatpak install <%= remote_name %> <%= app_name %> --assumeyes 2>&1); then
+  echo "$output"
+  echo "Flatpak install failed"
+  exit 1
+  fi
+  echo "$output"
+'
+dbus_status=$?
+sudo pkill -TERM -f flatpak-oci-authenticator || true
+exit $dbus_status
+<% else %>
+sudo flatpak install <%= remote_name %> <%= app_name %> --assumeyes
+<% end %>

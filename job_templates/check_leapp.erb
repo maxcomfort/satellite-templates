@@ -1,0 +1,19 @@
+<%#
+name: Check Leapp
+snippet: true
+model: JobTemplate
+job_category: Leapp
+description_format: Check if Leapp package is installed.
+provider_type: SSH
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+if ! command -v leapp > /dev/null
+then
+  echo "Leapp is not installed."
+  exit 1
+fi

@@ -1,0 +1,43 @@
+<%#
+name: Bootc Action - Script Default
+snippet: false
+template_inputs:
+- name: action
+  required: true
+  input_type: user
+  description: 'The bootc action: upgrade, switch, rollback or status'
+  options: |-
+    upgrade
+    switch
+    rollback
+    status
+  advanced: false
+  value_type: plain
+  hidden_value: false
+- name: options
+  required: false
+  input_type: user
+  description: Additional options for bootc action
+  advanced: false
+  value_type: plain
+  hidden_value: false
+- name: target
+  required: false
+  input_type: user
+  description: Target for bootc switch action
+  advanced: false
+  value_type: plain
+  hidden_value: false
+model: JobTemplate
+job_category: Bootc
+description_format: bootc %{action} %{options} %{target}
+provider_type: script
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+bootc <%= input('action') %> <%= input('options') %> <%= input('target') %>
+subscription-manager facts --update

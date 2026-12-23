@@ -1,0 +1,13 @@
+<%#
+name: foreman_ca_refresh
+description: This template is used to refresh foreman CA certificates on Katello-registered
+  hosts
+snippet: false
+model: ProvisioningTemplate
+kind: public
+organizations:
+- STS
+-%>
+#!/bin/sh
+
+<%= snippet('ca_registration') -%>

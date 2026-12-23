@@ -1,0 +1,19 @@
+<%#
+name: Update and Reboot
+snippet: false
+model: JobTemplate
+job_category: Ansible Playbook
+provider_type: Ansible
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+---
+- name: Update and Reboot Hosts
+  hosts: all
+  become: true
+  roles:
+    - update+reboot

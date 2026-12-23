@@ -1,0 +1,19 @@
+<%#
+name: Bootc Upgrade - Script Default
+snippet: false
+model: JobTemplate
+job_category: Bootc
+description_format: bootc upgrade %{options}
+foreign_input_sets:
+- exclude: action, target
+  include_all: true
+  template: Bootc Action - Script Default
+provider_type: script
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+<%= render_template('Bootc Action - Script Default', :action => 'upgrade') %>

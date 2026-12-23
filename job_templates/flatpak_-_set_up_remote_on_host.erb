@@ -1,0 +1,40 @@
+<%#
+name: Flatpak - Set up remote on host
+snippet: false
+template_inputs:
+- name: Remote Name
+  required: true
+  input_type: user
+  description: Remote name for Flatpak
+  advanced: false
+  value_type: plain
+  hidden_value: false
+- name: Flatpak registry URL
+  required: true
+  input_type: user
+  description: URL of server/capsule
+  advanced: false
+  value_type: plain
+  hidden_value: false
+model: JobTemplate
+job_category: Katello
+description_format: Set up Flatpak remote on host
+foreign_input_sets:
+- exclude: Flatpak registry URL
+  include_all: true
+  template: Flatpak - Login to registry via podman
+provider_type: script
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+<%
+  remote_name = input('Remote Name')
+  registry_url = input('Flatpak registry URL')
+%>
+
+sudo flatpak remote-add --authenticator-name=org.flatpak.Authenticator.Oci <%= remote_name %> oci+<%= registry_url %>/
+<%= render_template('Flatpak - Login to registry via podman', 'Flatpak registry URL': registry_url) %>

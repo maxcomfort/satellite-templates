@@ -1,0 +1,28 @@
+<%#
+name: Upload profile - Katello Script Default
+snippet: false
+model: JobTemplate
+job_category: Katello
+description_format: Upload package profile for a host
+provider_type: script
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+#!/bin/sh
+<% if @host.operatingsystem.family == 'Redhat' -%>
+# Use dnf for EL 8+ and use yum for below
+  <% if @host.operatingsystem.major.to_i >= 8 -%>
+dnf uploadprofile --force-upload
+  <% else -%>
+yum uploadprofile --force-upload
+  <% end -%>
+<% elsif @host.operatingsystem.family == 'Suse' -%>
+katello-package-upload --force
+<% else -%>
+package-profile-upload --force-upload
+<% end -%>
+subscription-manager repos

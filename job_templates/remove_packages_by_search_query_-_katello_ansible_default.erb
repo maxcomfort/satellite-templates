@@ -1,0 +1,41 @@
+<%#
+name: Remove packages by search query - Katello Ansible Default
+snippet: false
+template_inputs:
+- name: Packages search query
+  required: false
+  input_type: user
+  description: Filter criteria for packages to be removed.
+  advanced: false
+  value_type: plain
+  hidden_value: false
+model: JobTemplate
+job_category: Katello via Ansible
+description_format: Remove package(s) %{Packages search query}
+provider_type: Ansible
+kind: job_template
+organizations:
+- STS
+locations:
+- Hawthorne
+%>
+
+<% package_names = @host.package_names_for_job_template(
+  action: 'remove',
+  search: input('Packages search query')
+) -%>
+---
+- hosts: all
+  tasks:
+<%= indent(4) { snippet('check_bootc_status') } %>
+    - name: Remove packages transiently for image mode machines
+      shell: "dnf --transient remove -y <%= package_names.join(' ') %>"
+      when: is_bootc_host
+    - name: Remove packages normally
+      package:
+        name:
+<% package_names.each do |package_name| -%>
+          - <%= package_name %>
+<% end -%>
+        state: absent
+      when: not is_bootc_host
