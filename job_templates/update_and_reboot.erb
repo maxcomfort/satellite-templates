@@ -15,5 +15,21 @@ locations:
 - name: Update and Reboot Hosts
   hosts: all
   become: true
-  roles:
-    - update+reboot
+  tasks:
+    - name: Update all packages
+      ansible.builtin.package:
+        name: "*"
+        state: latest
+      register: update_status
+
+    - name: Check if reboot is required
+      ansible.builtin.command: needs-restarting -r
+      register: reboot_required
+      ignore_errors: yes
+      failed_when: false
+      changed_when: reboot_required.rc != 0
+
+    - name: Reboot the server if needed
+      ansible.builtin.reboot:
+        reboot_timeout: 600
+      when: reboot_required.rc != 0 or update_status.changed
